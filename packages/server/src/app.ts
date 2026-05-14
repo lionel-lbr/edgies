@@ -20,7 +20,7 @@ export async function buildServer(): Promise<FastifyInstance> {
     connection.send(
       JSON.stringify({
         type: "server.ready",
-        game: createGame(),
+        game: createGame(2, 2),
       }),
     );
   });

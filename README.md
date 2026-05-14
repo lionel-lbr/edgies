@@ -8,6 +8,21 @@ TypeScript prototype for Edgies, a two-player abstract strategy game based on ed
 - `packages/web`: React UI and local/remote client behavior.
 - `packages/server`: authoritative Fastify/WebSocket multiplayer backend.
 
+## Core API
+
+`@edgies/core` currently owns the complete local game engine:
+
+- `createGame(width, height)`
+- `getLegalMoves(state)`
+- `playMove(state, edgeId)`
+- `calculateScores(state)`
+- `isFaceCompleted(state, faceId)`
+- `getWinner(state)`
+- `serializeGame(state)`
+- `deserializeGame(serialized)`
+
+AI is intentionally not implemented yet.
+
 ## Commands
 
 ```bash
@@ -19,4 +34,4 @@ pnpm --filter @edgies/web dev
 pnpm --filter @edgies/server dev
 ```
 
-The current scaffold intentionally contains only placeholders for game creation and move application.
+Game rules belong only in `packages/core`; web and server consume the public API.

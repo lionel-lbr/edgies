@@ -2,7 +2,7 @@ import { createGame } from "@edgies/core";
 import type React from "react";
 
 export function App(): React.JSX.Element {
-  const game = createGame();
+  const game = createGame(2, 2);
 
   return (
     <main className="app-shell">
@@ -16,7 +16,7 @@ export function App(): React.JSX.Element {
           </div>
           <div>
             <dt>Status</dt>
-            <dd>{game.status.kind}</dd>
+            <dd>{game.status}</dd>
           </div>
           <div>
             <dt>Scores</dt>

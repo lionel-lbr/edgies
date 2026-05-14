@@ -1,7 +1,23 @@
-export { createGame, playMove } from "./game";
+export {
+  calculateScores,
+  createGame,
+  deserializeGame,
+  getLegalMoves,
+  getWinner,
+  isFaceCompleted,
+  playMove,
+  serializeGame,
+} from "./game.js";
+export {
+  EdgeAlreadyPlayedError,
+  EdgiesDomainError,
+  GameFinishedError,
+  InvalidBoardSizeError,
+  MalformedSerializedGameStateError,
+  UnknownEdgeError,
+} from "./errors.js";
 export type {
   Board,
-  CreateGameOptions,
   Edge,
   EdgeId,
   Face,
@@ -13,4 +29,5 @@ export type {
   Scores,
   Vertex,
   VertexId,
-} from "./types";
+  Winner,
+} from "./types.js";
