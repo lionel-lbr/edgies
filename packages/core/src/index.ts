@@ -1,6 +1,5 @@
 export {
   calculateScores,
-  chooseAiMove,
   createGame,
   deserializeGame,
   getLegalMoves,
@@ -9,12 +8,14 @@ export {
   playMove,
   serializeGame,
 } from "./game.js";
+export { chooseAiMove } from "./ai/index.js";
 export {
   EdgeAlreadyPlayedError,
   EdgiesDomainError,
   GameFinishedError,
   InvalidBoardSizeError,
   MalformedSerializedGameStateError,
+  NoLegalMovesError,
   UnknownEdgeError,
 } from "./errors.js";
 export type {

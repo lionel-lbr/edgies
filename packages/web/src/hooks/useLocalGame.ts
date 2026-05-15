@@ -19,6 +19,7 @@ export type LocalGameController = {
   readonly canClickEdges: boolean;
   readonly legalMoves: readonly string[];
   readonly playEdge: (edgeId: string) => void;
+  readonly resetGame: () => void;
 };
 
 export function useLocalGame(options: StartGameOptions): LocalGameController {
@@ -76,6 +77,11 @@ export function useLocalGame(options: StartGameOptions): LocalGameController {
     [canClickEdges, options.mode],
   );
 
+  const resetGame = useCallback(() => {
+    setGame(createGame(options.width, options.height));
+    setIsAiThinking(false);
+  }, [options.width, options.height]);
+
   return {
     game,
     mode: options.mode,
@@ -83,6 +89,7 @@ export function useLocalGame(options: StartGameOptions): LocalGameController {
     canClickEdges,
     legalMoves,
     playEdge,
+    resetGame,
   };
 }
 

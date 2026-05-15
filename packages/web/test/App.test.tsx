@@ -92,7 +92,7 @@ describe("@edgies/web", () => {
       vi.advanceTimersByTime(300);
     });
 
-    expect(screen.getByText("BLUE claimed h:1:0")).toBeInTheDocument();
+    expect(screen.getByText(/^BLUE claimed /u)).toBeInTheDocument();
     expect(scoreValue("RED score")).toHaveTextContent("1");
     expect(scoreValue("BLUE score")).toHaveTextContent("1");
   });
@@ -108,6 +108,25 @@ describe("@edgies/web", () => {
     fireEvent.click(screen.getByLabelText("Edge v-edge:0:0"));
 
     expect(screen.getByText("BLUE wins")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "New game" })).toBeInTheDocument();
+  });
+
+  it("new game after finish restarts with the same mode and grid size", () => {
+    render(<App />);
+    selectGridSize(1, 1);
+    fireEvent.click(screen.getByRole("button", { name: "Start game" }));
+
+    fireEvent.click(screen.getByLabelText("Edge h:0:0"));
+    fireEvent.click(screen.getByLabelText("Edge v-edge:1:0"));
+    fireEvent.click(screen.getByLabelText("Edge h:0:1"));
+    fireEvent.click(screen.getByLabelText("Edge v-edge:0:0"));
+    fireEvent.click(screen.getByRole("button", { name: "New game" }));
+
+    expect(screen.getByRole("heading", { name: "Local: human vs human" })).toBeInTheDocument();
+    expect(screen.getAllByLabelText(/^Edge /u)).toHaveLength(4);
+    expect(scoreValue("RED score")).toHaveTextContent("0");
+    expect(scoreValue("BLUE score")).toHaveTextContent("0");
+    expect(screen.getByText("No moves yet.")).toBeInTheDocument();
   });
 });
 

@@ -31,6 +31,12 @@ export class GameFinishedError extends EdgiesDomainError {
   }
 }
 
+export class NoLegalMovesError extends EdgiesDomainError {
+  public constructor() {
+    super("Cannot choose an AI move because no legal moves are available.");
+  }
+}
+
 export class MalformedSerializedGameStateError extends EdgiesDomainError {
   public constructor() {
     super("Malformed serialized game state.");

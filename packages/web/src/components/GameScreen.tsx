@@ -12,7 +12,9 @@ type GameScreenProps = {
 };
 
 export function GameScreen({ options, onQuitGame }: GameScreenProps): React.JSX.Element {
-  const { game, isAiThinking, canClickEdges, legalMoves, playEdge } = useLocalGame(options);
+  const { game, isAiThinking, canClickEdges, legalMoves, playEdge, resetGame } =
+    useLocalGame(options);
+  const isFinished = game.status === "FINISHED";
 
   return (
     <main className="game-screen">
@@ -21,8 +23,12 @@ export function GameScreen({ options, onQuitGame }: GameScreenProps): React.JSX.
           <p className="eyebrow">Edgies</p>
           <h1>{options.mode === "human-vs-ai" ? "Local: human vs AI" : "Local: human vs human"}</h1>
         </div>
-        <button className="secondary-button" onClick={onQuitGame} type="button">
-          Quit game
+        <button
+          className="secondary-button"
+          onClick={isFinished ? resetGame : onQuitGame}
+          type="button"
+        >
+          {isFinished ? "New game" : "Quit game"}
         </button>
       </header>
 
