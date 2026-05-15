@@ -7,6 +7,7 @@ import {
 } from "./errors.js";
 import type {
   Board,
+  AiDifficulty,
   Edge,
   EdgeId,
   Face,
@@ -40,6 +41,17 @@ export function getLegalMoves(state: GameState): string[] {
   }
 
   return state.board.edges.filter((edge) => !edge.played).map((edge) => edge.id);
+}
+
+export function chooseAiMove(state: GameState, _difficulty: AiDifficulty): string {
+  const legalMoves = getLegalMoves(state);
+  const move = legalMoves[0];
+
+  if (move === undefined) {
+    throw new GameFinishedError();
+  }
+
+  return move;
 }
 
 export function playMove(state: GameState, edgeId: string): GameState {

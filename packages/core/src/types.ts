@@ -5,6 +5,7 @@ export type EdgeId = string;
 export type FaceId = string;
 
 export type Winner = PlayerId | "DRAW";
+export type AiDifficulty = "easy" | "medium" | "difficult";
 
 export type Vertex = {
   readonly id: VertexId;

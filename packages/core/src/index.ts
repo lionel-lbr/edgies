@@ -1,5 +1,6 @@
 export {
   calculateScores,
+  chooseAiMove,
   createGame,
   deserializeGame,
   getLegalMoves,
@@ -17,6 +18,7 @@ export {
   UnknownEdgeError,
 } from "./errors.js";
 export type {
+  AiDifficulty,
   Board,
   Edge,
   EdgeId,
