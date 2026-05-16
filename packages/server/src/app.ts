@@ -1,11 +1,13 @@
 import websocket from "@fastify/websocket";
-import { createGame } from "@edgies/core";
 import Fastify, { type FastifyInstance } from "fastify";
+
+import { createRoomManager } from "./rooms.js";
 
 export async function buildServer(): Promise<FastifyInstance> {
   const app = Fastify({
     logger: true,
   });
+  const roomManager = createRoomManager();
 
   await app.register(websocket);
 
@@ -17,12 +19,7 @@ export async function buildServer(): Promise<FastifyInstance> {
   });
 
   app.get("/ws", { websocket: true }, (connection) => {
-    connection.send(
-      JSON.stringify({
-        type: "server.ready",
-        game: createGame(2, 2),
-      }),
-    );
+    roomManager.handleConnection(connection);
   });
 
   return app;

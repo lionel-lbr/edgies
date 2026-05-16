@@ -34,3 +34,4 @@ export type {
   VertexId,
   Winner,
 } from "./types.js";
+export type { ClientMessage, ServerMessage } from "./remote.js";

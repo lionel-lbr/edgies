@@ -118,6 +118,17 @@ select {
   padding: 8px 10px;
 }
 
+input[type="text"],
+input[type="url"],
+input:not([type]) {
+  background: #ffffff;
+  border: 1px solid #b9c5d0;
+  color: #1d2530;
+  min-height: 42px;
+  padding: 8px 10px;
+  width: 100%;
+}
+
 .form-grid {
   display: grid;
   gap: 16px;
@@ -204,6 +215,31 @@ select {
 .side-panel {
   display: grid;
   gap: 20px;
+}
+
+.remote-actions {
+  display: grid;
+  gap: 12px;
+}
+
+.remote-waiting {
+  align-items: center;
+  border: 1px solid #cbd4dc;
+  color: #526575;
+  display: grid;
+  min-height: 320px;
+  padding: 24px;
+  text-align: center;
+}
+
+.remote-errors {
+  border: 1px solid #d33f49;
+  color: #a32931;
+  padding: 12px;
+}
+
+.remote-errors p {
+  margin: 0;
 }
 
 .score-panel {

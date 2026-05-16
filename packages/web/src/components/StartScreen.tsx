@@ -1,19 +1,22 @@
 import type React from "react";
 import { useState } from "react";
 
-import type { GameMode, StartGameOptions } from "../types";
+import type { GameMode, RemoteGameOptions, StartGameOptions, StartMode } from "../types";
 
 type StartScreenProps = {
   readonly onStart: (options: StartGameOptions) => void;
+  readonly onStartRemote: (options: RemoteGameOptions) => void;
 };
 
 const GRID_SIZES = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 
-export function StartScreen({ onStart }: StartScreenProps): React.JSX.Element {
-  const [mode, setMode] = useState<GameMode>("human-vs-human");
+export function StartScreen({ onStart, onStartRemote }: StartScreenProps): React.JSX.Element {
+  const [mode, setMode] = useState<StartMode>("human-vs-human");
   const [width, setWidth] = useState(4);
   const [height, setHeight] = useState(4);
   const [aiDifficulty, setAiDifficulty] = useState<StartGameOptions["aiDifficulty"]>("easy");
+  const [serverUrl, setServerUrl] = useState("ws://localhost:3000/ws");
+  const [roomId, setRoomId] = useState("");
 
   return (
     <main className="start-screen">
@@ -25,7 +28,9 @@ export function StartScreen({ onStart }: StartScreenProps): React.JSX.Element {
           className="start-form"
           onSubmit={(event) => {
             event.preventDefault();
-            onStart({ mode, width, height, aiDifficulty });
+            if (isLocalMode(mode)) {
+              onStart({ mode, width, height, aiDifficulty });
+            }
           }}
         >
           <fieldset>
@@ -51,6 +56,17 @@ export function StartScreen({ onStart }: StartScreenProps): React.JSX.Element {
                 type="radio"
               />
               Local: human vs AI
+            </label>
+            <label>
+              <input
+                checked={mode === "remote-human-vs-human"}
+                name="mode"
+                onChange={() => {
+                  setMode("remote-human-vs-human");
+                }}
+                type="radio"
+              />
+              Remote human vs human
             </label>
           </fieldset>
 
@@ -107,9 +123,58 @@ export function StartScreen({ onStart }: StartScreenProps): React.JSX.Element {
             </label>
           ) : null}
 
-          <button type="submit">Start game</button>
+          {mode === "remote-human-vs-human" ? (
+            <>
+              <label>
+                Server URL
+                <input
+                  aria-label="Server URL"
+                  onChange={(event) => {
+                    setServerUrl(event.target.value);
+                  }}
+                  type="url"
+                  value={serverUrl}
+                />
+              </label>
+              <div className="remote-actions">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onStartRemote({ action: "create", serverUrl, width, height });
+                  }}
+                >
+                  Create room
+                </button>
+                <label>
+                  Room id
+                  <input
+                    aria-label="Room id"
+                    onChange={(event) => {
+                      setRoomId(event.target.value);
+                    }}
+                    value={roomId}
+                  />
+                </label>
+                <button
+                  disabled={roomId.trim().length === 0}
+                  type="button"
+                  onClick={() => {
+                    onStartRemote({ action: "join", serverUrl, roomId: roomId.trim() });
+                  }}
+                >
+                  Join room
+                </button>
+              </div>
+            </>
+          ) : (
+            <button type="submit">Start game</button>
+          )}
         </form>
       </section>
     </main>
   );
+}
+
+function isLocalMode(mode: StartMode): mode is GameMode {
+  return mode === "human-vs-human" || mode === "human-vs-ai";
 }
