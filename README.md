@@ -63,3 +63,71 @@ Current remote limitations:
 - In-memory rooms only; restarting the server clears rooms.
 - No authentication, persistence, matchmaking, spectators, or reconnect recovery.
 - The server is authoritative; clients only send requested actions.
+
+## Deployment
+
+The deployment target is the `cluster-k` k3s cluster with Traefik ingress and `lbr-labs.com` DNS:
+
+- Frontend: `https://edgies.lbr-labs.com`
+- Backend: `https://edgies-api.lbr-labs.com`
+- WebSocket endpoint: `wss://edgies-api.lbr-labs.com/ws`
+
+Build and verify locally:
+
+```bash
+pnpm install
+pnpm test
+pnpm --filter @edgies/web build
+pnpm --filter @edgies/server build
+```
+
+Build container images from the repository root:
+
+```bash
+docker build \
+  -f packages/web/Dockerfile \
+  --build-arg VITE_EDGIES_API_WS_URL=wss://edgies-api.lbr-labs.com/ws \
+  -t registry.cluster-k/edgies-web:0.1.0 .
+
+docker build -f packages/server/Dockerfile -t registry.cluster-k/edgies-server:0.1.0 .
+```
+
+Push those images to the local registry before applying the manifests:
+
+```bash
+docker push registry.cluster-k/edgies-web:0.1.0
+docker push registry.cluster-k/edgies-server:0.1.0
+```
+
+Apply Kubernetes manifests:
+
+```bash
+kubectl apply -k deploy/k8s
+kubectl -n edgies get pods
+kubectl -n edgies get ingress
+```
+
+The backend container uses:
+
+```bash
+NODE_ENV=production
+PORT=3000
+HOST=0.0.0.0
+CORS_ORIGIN=https://edgies.lbr-labs.com
+```
+
+Backend health check:
+
+```bash
+curl https://edgies-api.lbr-labs.com/health
+```
+
+Expected response:
+
+```json
+{ "status": "ok" }
+```
+
+If TLS is not configured in `cluster-k` yet, use `http://edgies.lbr-labs.com` and
+`ws://edgies-api.lbr-labs.com/ws` temporarily, then switch back to HTTPS/WSS once
+Traefik TLS is available.

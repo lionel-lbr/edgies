@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edgies-server
+  namespace: edgies
+  labels:
+    app.kubernetes.io/name: edgies-server
+    app.kubernetes.io/part-of: edgies
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: edgies-server
+  template:
+    metadata:
+      labels:
+        app: edgies-server
+        app.kubernetes.io/name: edgies-server
+        app.kubernetes.io/part-of: edgies
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: worker-4
+      containers:
+        - name: server
+          image: registry.cluster-k/edgies-server:0.1.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: PORT
+              value: "3000"
+            - name: HOST
+              value: 0.0.0.0
+            - name: CORS_ORIGIN
+              value: https://edgies.lbr-labs.com
+          ports:
+            - containerPort: 3000
+              name: http
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 1000m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 20

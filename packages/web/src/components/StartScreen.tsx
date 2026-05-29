@@ -9,13 +9,14 @@ type StartScreenProps = {
 };
 
 const GRID_SIZES = [1, 2, 3, 4, 5, 6, 7, 8] as const;
+const DEFAULT_SERVER_URL = import.meta.env.VITE_EDGIES_API_WS_URL ?? "ws://localhost:3000/ws";
 
 export function StartScreen({ onStart, onStartRemote }: StartScreenProps): React.JSX.Element {
   const [mode, setMode] = useState<StartMode>("human-vs-human");
   const [width, setWidth] = useState(4);
   const [height, setHeight] = useState(4);
   const [aiDifficulty, setAiDifficulty] = useState<StartGameOptions["aiDifficulty"]>("easy");
-  const [serverUrl, setServerUrl] = useState("ws://localhost:3000/ws");
+  const [serverUrl, setServerUrl] = useState(DEFAULT_SERVER_URL);
   const [roomId, setRoomId] = useState("");
 
   return (

@@ -26,8 +26,7 @@ describe("@edgies/server", () => {
 
       expect(response.statusCode).toBe(200);
       expect(response.json()).toEqual({
-        ok: true,
-        service: "@edgies/server",
+        status: "ok",
       });
     } finally {
       await app.close();

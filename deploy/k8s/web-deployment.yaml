@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edgies-web
+  namespace: edgies
+  labels:
+    app.kubernetes.io/name: edgies-web
+    app.kubernetes.io/part-of: edgies
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: edgies-web
+  template:
+    metadata:
+      labels:
+        app: edgies-web
+        app.kubernetes.io/name: edgies-web
+        app.kubernetes.io/part-of: edgies
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: worker-4
+      containers:
+        - name: web
+          image: registry.cluster-k/edgies-web:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              name: http
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 20

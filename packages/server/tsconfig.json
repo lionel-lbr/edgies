@@ -4,7 +4,11 @@
     "declaration": true,
     "declarationMap": true,
     "outDir": "dist",
-    "rootDir": "src"
+    "rootDir": "src",
+    "baseUrl": ".",
+    "paths": {
+      "@edgies/core": ["../core/dist/index"]
+    }
   },
   "include": ["src/**/*.ts"]
 }
