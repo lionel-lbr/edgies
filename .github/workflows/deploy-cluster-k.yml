@@ -1,0 +1,74 @@
+name: Deploy to cluster-k
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  NAMESPACE: edgies
+  REGISTRY: docker-registry.registry.svc.cluster.local:5000
+
+jobs:
+  deploy:
+    runs-on: cluster-k
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set image tag
+        run: echo "IMAGE_TAG=${GITHUB_SHA::12}" >> "$GITHUB_ENV"
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Build web image
+        run: |
+          docker build \
+            -f packages/web/Dockerfile \
+            -t "$REGISTRY/edgies-web:$IMAGE_TAG" \
+            .
+
+      - name: Build server image
+        run: |
+          docker build \
+            -f packages/server/Dockerfile \
+            -t "$REGISTRY/edgies-server:$IMAGE_TAG" \
+            .
+
+      - name: Push images
+        run: |
+          docker push "$REGISTRY/edgies-web:$IMAGE_TAG"
+          docker push "$REGISTRY/edgies-server:$IMAGE_TAG"
+
+      - name: Apply manifests
+        run: |
+          if [ -f deploy/k8s/kustomization.yaml ]; then
+            kubectl apply -k deploy/k8s
+          elif [ -d k8s ]; then
+            kubectl apply -f k8s/
+          else
+            echo "No Kubernetes manifests found." >&2
+            exit 1
+          fi
+
+      - name: Update deployments
+        run: |
+          kubectl -n "$NAMESPACE" set image deployment/edgies-web \
+            web="$REGISTRY/edgies-web:$IMAGE_TAG"
+
+          kubectl -n "$NAMESPACE" set image deployment/edgies-server \
+            server="$REGISTRY/edgies-server:$IMAGE_TAG"
+
+      - name: Verify rollouts
+        run: |
+          kubectl -n "$NAMESPACE" rollout status deployment/edgies-web
+          kubectl -n "$NAMESPACE" rollout status deployment/edgies-server
+
+      - name: Show status
+        run: |
+          kubectl -n "$NAMESPACE" get pods -o wide
+          kubectl -n "$NAMESPACE" get svc
+          kubectl -n "$NAMESPACE" get ingress

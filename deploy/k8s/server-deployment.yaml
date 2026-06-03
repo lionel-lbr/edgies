@@ -18,11 +18,9 @@ spec:
         app.kubernetes.io/name: edgies-server
         app.kubernetes.io/part-of: edgies
     spec:
-      nodeSelector:
-        kubernetes.io/hostname: worker-4
       containers:
         - name: server
-          image: registry.cluster-k/edgies-server:0.1.0
+          image: docker-registry.registry.svc.cluster.local:5000/edgies-server:placeholder
           imagePullPolicy: IfNotPresent
           env:
             - name: NODE_ENV

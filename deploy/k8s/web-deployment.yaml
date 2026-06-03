@@ -18,22 +18,20 @@ spec:
         app.kubernetes.io/name: edgies-web
         app.kubernetes.io/part-of: edgies
     spec:
-      nodeSelector:
-        kubernetes.io/hostname: worker-4
       containers:
         - name: web
-          image: registry.cluster-k/edgies-web:0.1.0
+          image: docker-registry.registry.svc.cluster.local:5000/edgies-web:placeholder
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80
               name: http
           resources:
             requests:
-              cpu: 50m
-              memory: 64Mi
+              cpu: 25m
+              memory: 32Mi
             limits:
-              cpu: 500m
-              memory: 512Mi
+              cpu: 250m
+              memory: 128Mi
           readinessProbe:
             httpGet:
               path: /
