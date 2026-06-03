@@ -1,10 +1,23 @@
 name: Deploy to cluster-k
 
 on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      container-name:
+        required: true
+        type: string
+      deployment-name:
+        required: true
+        type: string
+      dockerfile:
+        required: true
+        type: string
+      image-name:
+        required: true
+        type: string
+      manifest:
+        required: true
+        type: string
 
 env:
   NAMESPACE: edgies
@@ -24,48 +37,29 @@ jobs:
       - name: Set up kubectl
         uses: azure/setup-kubectl@v4
 
-      - name: Build web image
+      - name: Build image
         run: |
           docker build \
-            -f packages/web/Dockerfile \
-            -t "$REGISTRY/edgies-web:$IMAGE_TAG" \
+            -f "${{ inputs.dockerfile }}" \
+            -t "$REGISTRY/${{ inputs.image-name }}:$IMAGE_TAG" \
             .
 
-      - name: Build server image
-        run: |
-          docker build \
-            -f packages/server/Dockerfile \
-            -t "$REGISTRY/edgies-server:$IMAGE_TAG" \
-            .
-
-      - name: Push images
-        run: |
-          docker push "$REGISTRY/edgies-web:$IMAGE_TAG"
-          docker push "$REGISTRY/edgies-server:$IMAGE_TAG"
+      - name: Push image
+        run: docker push "$REGISTRY/${{ inputs.image-name }}:$IMAGE_TAG"
 
       - name: Apply manifests
         run: |
-          if [ -f deploy/k8s/kustomization.yaml ]; then
-            kubectl apply -k deploy/k8s
-          elif [ -d k8s ]; then
-            kubectl apply -f k8s/
-          else
-            echo "No Kubernetes manifests found." >&2
-            exit 1
-          fi
+          kubectl apply -f deploy/k8s/namespace.yaml
+          sed "s|$REGISTRY/${{ inputs.image-name }}:placeholder|$REGISTRY/${{ inputs.image-name }}:$IMAGE_TAG|g" \
+            "${{ inputs.manifest }}" | kubectl apply -f -
 
-      - name: Update deployments
+      - name: Update deployment
         run: |
-          kubectl -n "$NAMESPACE" set image deployment/edgies-web \
-            web="$REGISTRY/edgies-web:$IMAGE_TAG"
+          kubectl -n "$NAMESPACE" set image "deployment/${{ inputs.deployment-name }}" \
+            "${{ inputs.container-name }}=$REGISTRY/${{ inputs.image-name }}:$IMAGE_TAG"
 
-          kubectl -n "$NAMESPACE" set image deployment/edgies-server \
-            server="$REGISTRY/edgies-server:$IMAGE_TAG"
-
-      - name: Verify rollouts
-        run: |
-          kubectl -n "$NAMESPACE" rollout status deployment/edgies-web
-          kubectl -n "$NAMESPACE" rollout status deployment/edgies-server
+      - name: Verify rollout
+        run: kubectl -n "$NAMESPACE" rollout status "deployment/${{ inputs.deployment-name }}"
 
       - name: Show status
         run: |

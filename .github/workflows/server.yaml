@@ -1,0 +1,28 @@
+name: Deploy server to cluster-k
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/deploy-cluster-k.yml"
+      - ".github/workflows/server.yaml"
+      - "deploy/k8s/namespace.yaml"
+      - "deploy/k8s/server.yaml"
+      - "package.json"
+      - "packages/core/**"
+      - "packages/server/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.base.json"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/deploy-cluster-k.yml
+    with:
+      container-name: server
+      deployment-name: edgies-server
+      dockerfile: packages/server/Dockerfile
+      image-name: edgies-server
+      manifest: deploy/k8s/server.yaml
