@@ -8,6 +8,8 @@
     "build": "pnpm -r build",
     "dev:web": "pnpm --filter @edgies/web dev",
     "dev:server": "pnpm --filter @edgies/server dev",
+    "publish:web": "bash scripts/publish-images.sh web",
+    "publish:server": "bash scripts/publish-images.sh server",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",

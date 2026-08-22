@@ -64,62 +64,65 @@ Current remote limitations:
 - No authentication, persistence, matchmaking, spectators, or reconnect recovery.
 - The server is authoritative; clients only send requested actions.
 
-## Deployment
+## Container Configuration
 
-The deployment target is the `cluster-k` k3s cluster with Traefik ingress and `lbr-labs.com` DNS:
+Edgies builds two independent containers from the repository root.
 
-- Frontend: `https://edgies.lbr-labs.com`
-- Backend: `https://edgies-api.lbr-labs.com`
-- WebSocket endpoint: `wss://edgies-api.lbr-labs.com/ws`
+### Web Container
 
-Build and verify locally:
+The web image is built by `packages/web/Dockerfile`.
 
-```bash
-pnpm install
-pnpm test
-pnpm --filter @edgies/web build
-pnpm --filter @edgies/server build
-```
+- Runtime image: `nginx:1.27-alpine`
+- Exposed port: `80`
+- Static files: copied from `packages/web/dist` to `/usr/share/nginx/html`
+- Nginx config: `packages/web/nginx.conf`
+- Routing: `try_files $uri $uri/ /index.html` for the React app
 
-Build container images from the repository root:
+The web container does not proxy API or WebSocket traffic. The browser connects
+directly to the server WebSocket endpoint.
 
-```bash
-docker build \
-  -f packages/web/Dockerfile \
-  --build-arg VITE_EDGIES_API_WS_URL=wss://edgies-api.lbr-labs.com/ws \
-  -t registry.cluster-k/edgies-web:0.1.0 .
-
-docker build -f packages/server/Dockerfile -t registry.cluster-k/edgies-server:0.1.0 .
-```
-
-Push those images to the local registry before applying the manifests:
+The default remote server URL is compiled into the frontend at build time:
 
 ```bash
-docker push registry.cluster-k/edgies-web:0.1.0
-docker push registry.cluster-k/edgies-server:0.1.0
+VITE_EDGIES_API_WS_URL=wss://edgies-api.lbr-labs.com/ws
 ```
 
-Apply Kubernetes manifests:
+If the variable is not set during a local Vite build, the UI falls back to:
 
-```bash
-kubectl apply -k deploy/k8s
-kubectl -n edgies get pods
-kubectl -n edgies get ingress
+```text
+ws://localhost:3000/ws
 ```
 
-The backend container uses:
+Players can still edit the server URL from the remote game start screen.
+
+### Server Container
+
+The server image is built by `packages/server/Dockerfile`.
+
+- Runtime image: `node:20-alpine`
+- Exposed port: `3000`
+- Start command: `node packages/server/dist/index.js`
+- Health endpoint: `GET /health`
+- WebSocket endpoint: `GET /ws`
+
+Runtime environment:
 
 ```bash
 NODE_ENV=production
-PORT=3000
 HOST=0.0.0.0
+PORT=3000
 CORS_ORIGIN=https://edgies.lbr-labs.com
 ```
+
+`HOST` and `PORT` control where Fastify listens. `CORS_ORIGIN` is a
+comma-separated list of allowed browser origins for HTTP preflight and
+WebSocket origin checks. `http://localhost:5173` is always allowed for local
+development.
 
 Backend health check:
 
 ```bash
-curl https://edgies-api.lbr-labs.com/health
+curl http://localhost:3000/health
 ```
 
 Expected response:
@@ -128,6 +131,45 @@ Expected response:
 { "status": "ok" }
 ```
 
-If TLS is not configured in `cluster-k` yet, use `http://edgies.lbr-labs.com` and
-`ws://edgies-api.lbr-labs.com/ws` temporarily, then switch back to HTTPS/WSS once
-Traefik TLS is available.
+## Publishing Images
+
+Use the root package scripts to build and push one image at a time:
+
+```bash
+pnpm publish:web
+pnpm publish:server
+```
+
+The scripts call `scripts/publish-images.sh` with the target package:
+
+```bash
+bash scripts/publish-images.sh web
+bash scripts/publish-images.sh server
+```
+
+Defaults:
+
+```bash
+PUSH_REGISTRY=registry.cluster-k
+IMAGE_TAG=latest
+```
+
+Default image names:
+
+```text
+registry.cluster-k/edgies-web:latest
+registry.cluster-k/edgies-server:latest
+```
+
+Publish a specific version:
+
+```bash
+IMAGE_TAG=0.1.0 pnpm publish:web
+IMAGE_TAG=0.1.0 pnpm publish:server
+```
+
+Build the web image with a different default WebSocket endpoint:
+
+```bash
+VITE_EDGIES_API_WS_URL=wss://example.com/ws IMAGE_TAG=0.1.0 pnpm publish:web
+```
