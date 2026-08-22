@@ -98,12 +98,14 @@ dockerfile="packages/${target}/Dockerfile"
 echo "Building ${image}"
 if [[ "$target" == "web" && -n "${VITE_EDGIES_API_WS_URL:-}" ]]; then
   docker build \
+    --platform linux/amd64 \
     -f "$dockerfile" \
     -t "$image" \
     --build-arg "VITE_EDGIES_API_WS_URL=${VITE_EDGIES_API_WS_URL}" \
     .
 else
   docker build \
+    --platform linux/amd64 \
     -f "$dockerfile" \
     -t "$image" \
     .
